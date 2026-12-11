@@ -7,6 +7,7 @@ import Login from './pages/Login'
 import AccountSetup from './pages/AccountSetup'
 import Dashboard from './pages/Dashboard'
 import Placeholder from './pages/Placeholder'
+import Settings from './pages/Settings'
 
 export default function App() {
   return (
@@ -24,7 +25,7 @@ export default function App() {
                 <Route path="journal" element={<Placeholder title="Daily Journal" phase="Phase 5" />} />
                 <Route path="analytics" element={<Placeholder title="Performance Analytics" phase="Phase 4" />} />
                 <Route path="account" element={<Placeholder title="Account Management" phase="Phase 4" />} />
-                <Route path="settings" element={<Placeholder title="Settings" phase="Phase 3" />} />
+                <Route path="settings" element={<Settings />} />
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Route>
             </Route>
