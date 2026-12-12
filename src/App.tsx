@@ -11,6 +11,7 @@ import Settings from './pages/Settings'
 import AddTrade from './pages/AddTrade'
 import TradeHistory from './pages/TradeHistory'
 import AccountManagement from './pages/AccountManagement'
+import DailyJournal from './pages/DailyJournal'
 
 export default function App() {
   return (
@@ -26,7 +27,7 @@ export default function App() {
                 <Route path="add-trade" element={<AddTrade key="new" />} />
                 <Route path="trades/:id/edit" element={<AddTrade key="edit" />} />
                 <Route path="trades" element={<TradeHistory />} />
-                <Route path="journal" element={<Placeholder title="Daily Journal" phase="Phase 5" />} />
+                <Route path="journal" element={<DailyJournal />} />
                 <Route path="analytics" element={<Placeholder title="Performance Analytics" phase="Phase 4" />} />
                 <Route path="account" element={<AccountManagement />} />
                 <Route path="settings" element={<Settings />} />
