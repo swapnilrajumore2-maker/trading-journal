@@ -11,6 +11,7 @@ import type { ExitLeg, TradeSummary } from '../lib/calc'
 import { toSpec } from '../lib/symbols'
 import type { SymbolRow } from '../lib/symbols'
 import { fetchBalance } from '../lib/balance'
+import ScreenshotManager from '../components/ScreenshotManager'
 import { dayName, fmtMoney, fromLocalInput, pnlColor, toLocalInput, today } from '../lib/format'
 import { EMOTIONS, EXIT_REASONS, SESSIONS, TIMEFRAMES } from '../lib/trades'
 import type { PartialExitRow, TradeRow } from '../lib/trades'
@@ -215,6 +216,7 @@ export default function AddTrade() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [saved, setSaved] = useState(false)
+  const [savedId, setSavedId] = useState<string | null>(null)
 
   useEffect(() => {
     if (!accountId) return
@@ -425,13 +427,14 @@ export default function AddTrade() {
       : []
 
     setBusy(true)
-    const { error: rpcError } = await supabase.rpc('save_trade', {
+        const { data: newId, error: rpcError } = await supabase.rpc('save_trade', {
       p_trade: tradePayload,
       p_partials: partialsPayload,
       p_trade_id: id ?? null,
     })
     setBusy(false)
     if (rpcError) return setError(rpcError.message)
+    setSavedId((newId as string | null) ?? id ?? null)
     setSaved(true)
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
@@ -439,6 +442,7 @@ export default function AddTrade() {
   async function addAnother() {
     setForm(blank())
     setSaved(false)
+        setSavedId(null)
     setError('')
     if (accountId) setBalance(await fetchBalance(accountId))
   }
@@ -446,18 +450,28 @@ export default function AddTrade() {
   if (loading) return <div className="text-slate-400">Loading...</div>
   if (loadError) return <div className="card p-6 text-loss">{loadError}</div>
 
-  if (saved) {
+    if (saved) {
     return (
-      <div className="card p-10 text-center max-w-lg mx-auto mt-10">
-        <CheckCircle2 size={40} className="text-profit mx-auto" />
-        <h2 className="text-xl font-semibold mt-3">{id ? 'Trade update zala' : 'Trade save zala'}</h2>
-        <p className="text-sm text-slate-400 mt-1">Tumcha data cloud madhe save zala ahe.</p>
-        <div className="flex gap-2 justify-center mt-6">
-          {!id && <button onClick={addAnother} className="btn-primary">Add another trade</button>}
-          <Link to="/trades" className="px-4 py-2.5 rounded-lg text-sm text-slate-300 hover:bg-panel2">
-            Go to Trade History
-          </Link>
+      <div className="max-w-3xl mx-auto mt-6 space-y-6">
+        <div className="card p-8 text-center">
+          <CheckCircle2 size={40} className="text-profit mx-auto" />
+          <h2 className="text-xl font-semibold mt-3">{id ? 'Trade update zala' : 'Trade save zala'}</h2>
+          <p className="text-sm text-slate-400 mt-1">Tumcha data cloud madhe save zala ahe.</p>
+          <div className="flex gap-2 justify-center mt-6">
+            {!id && <button onClick={addAnother} className="btn-primary">Add another trade</button>}
+            <Link to="/trades" className="px-4 py-2.5 rounded-lg text-sm text-slate-300 hover:bg-panel2">
+              Go to Trade History
+            </Link>
+          </div>
         </div>
+
+        {savedId && (
+          <div className="card p-5">
+            <h2 className="font-semibold">Screenshots</h2>
+            <p className="text-sm text-slate-400 mb-4">Chart screenshots add kara (optional).</p>
+            <ScreenshotManager tradeId={savedId} />
+          </div>
+        )}
       </div>
     )
   }
